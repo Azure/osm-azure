@@ -52,7 +52,12 @@ steps:
             2>&1
       fi
 
-      az aks install-cli
+      mkdir -p "$AGENT_TEMPDIRECTORY/bin"
+      az aks install-cli \
+        --install-location "$AGENT_TEMPDIRECTORY/bin/kubectl" \
+        --kubelogin-install-location "$AGENT_TEMPDIRECTORY/bin/kubelogin"
+      export PATH="$AGENT_TEMPDIRECTORY/bin:$PATH"
+
       az aks get-credentials -n ${AZURE_CLUSTER_NAME} -g ${AZURE_CLUSTER_NAME} -f $(System.DefaultWorkingDirectory)/kubeconfig.json --overwrite-existing
       kubelogin convert-kubeconfig -l azurecli
 
