@@ -24,6 +24,10 @@ steps:
       if ! command -v kubectl >/dev/null 2>&1; then
         sudo tdnf install -y kubernetes-client
       fi
+      # Install kubelogin if not available
+      if ! command -v kubelogin >/dev/null 2>&1; then
+        sudo tdnf install -y kubelogin
+      fi
     displayName: Install Azure CLI, openssl, and kubectl if needed
   - template: az-login-wif.yaml
     parameters:
@@ -60,12 +64,6 @@ steps:
         --assignee-principal-type ServicePrincipal \
         --role "Azure Kubernetes Service RBAC Cluster Admin" \
         --scope "$AKS_ID"
-
-      mkdir -p "$AGENT_TEMPDIRECTORY/bin"
-      az aks install-cli \
-        --install-location "$AGENT_TEMPDIRECTORY/bin/kubectl" \
-        --kubelogin-install-location "$AGENT_TEMPDIRECTORY/bin/kubelogin"
-      export PATH="$AGENT_TEMPDIRECTORY/bin:$PATH"
 
       az aks get-credentials -n ${AZURE_CLUSTER_NAME} -g ${AZURE_CLUSTER_NAME} -f $(System.DefaultWorkingDirectory)/kubeconfig.json --overwrite-existing
       kubelogin convert-kubeconfig -l azurecli
