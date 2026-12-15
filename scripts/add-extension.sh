@@ -9,6 +9,10 @@ RELEASE_TRAIN="${RELEASE_TRAIN:-staging}"
 
 az account set --subscription="$SUBSCRIPTION"
 
+az account show --query '{subscription:id, tenant:tenantId}' -o json
+az rest --method get --url "https://management.azure.com/subscriptions/${SUBSCRIPTION}/providers/Microsoft.KubernetesConfiguration/locations/westeurope/extensionTypes/microsoft.openservicemesh/versions?api-version=2024-11-01-preview&releaseTrain=staging&clusterType=connectedCluster" -o json
+az version
+
 az feature show \
    --namespace Microsoft.KubernetesConfiguration \
    --name ExtensionTypes \
