@@ -6,23 +6,11 @@ RELEASE_NAMESPACE="${RELEASE_NAMESPACE:-arc-osm-system}"
 EXTENSION_NAME="${EXTENSION_NAME:-osm}"
 EXTENSION_SETTINGS=$1
 RELEASE_TRAIN="${RELEASE_TRAIN:-staging}"
+API_VERSION="${API_VERSION:-2021-05-01}"
 
 az account set --subscription="$SUBSCRIPTION"
 
-az account show --query '{subscription:id, tenant:tenantId}' -o json
-az rest --method get --url "https://management.azure.com/subscriptions/${SUBSCRIPTION}/providers/Microsoft.KubernetesConfiguration/locations/westeurope/extensionTypes/microsoft.openservicemesh/versions?api-version=2024-11-01-preview&releaseTrain=staging&clusterType=connectedCluster" -o json
-az version
-
-az feature show \
-   --namespace Microsoft.KubernetesConfiguration \
-   --name ExtensionTypes \
-   --query properties.state \
-   -o tsv
-az k8s-extension extension-types list-versions-by-location \
-   --extension-type microsoft.openservicemesh \
-   --location westeurope \
-   --cluster-type connectedClusters \
-   -o json
+az rest --method get --headers "{\"Authorization\": \"Bearer $ACCESS_TOKEN\"}" --uri "$ARC_API_URL/subscriptions/$SUBSCRIPTION/extensionTypeRegistrations/microsoft.openservicemesh/versions/$EXTENSION_TAG?api-version=$API_VERSION" -o json
 
 # confirm
 helm ls --all --all-namespaces
