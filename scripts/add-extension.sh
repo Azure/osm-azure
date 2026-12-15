@@ -7,7 +7,18 @@ EXTENSION_NAME="${EXTENSION_NAME:-osm}"
 EXTENSION_SETTINGS=$1
 RELEASE_TRAIN="${RELEASE_TRAIN:-staging}"
 
-az account set --subscription="$SUBSCRIPTION" > /dev/null 2>&1
+az account set --subscription="$SUBSCRIPTION"
+
+az feature show \
+   --namespace Microsoft.KubernetesConfiguration \
+   --name ExtensionTypes \
+   --query properties.state \
+   -o tsv
+az k8s-extension extension-types list-versions-by-location \
+   --extension-type microsoft.openservicemesh \
+   --location westeurope \
+   --cluster-type connectedClusters \
+   -o json
 
 # confirm
 helm ls --all --all-namespaces
