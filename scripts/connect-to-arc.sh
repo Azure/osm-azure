@@ -1,4 +1,5 @@
 #!/bin/bash
+
 az account set --subscription="$SUBSCRIPTION" 2>&1
 
 # enable connected cluster

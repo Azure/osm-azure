@@ -6,8 +6,27 @@ RELEASE_NAMESPACE="${RELEASE_NAMESPACE:-arc-osm-system}"
 EXTENSION_NAME="${EXTENSION_NAME:-osm}"
 EXTENSION_SETTINGS=$1
 RELEASE_TRAIN="${RELEASE_TRAIN:-staging}"
+API_VERSION="${API_VERSION:-2021-05-01}"
 
-az account set --subscription="$SUBSCRIPTION" > /dev/null 2>&1
+az account set --subscription="$SUBSCRIPTION"
+
+az rest --method get --headers "{\"Authorization\": \"Bearer $ACCESS_TOKEN\"}" --uri "$ARC_API_URL/subscriptions/$SUBSCRIPTION/extensionTypeRegistrations/microsoft.openservicemesh/versions/$EXTENSION_TAG?api-version=$API_VERSION" -o json
+
+az rest --method get --headers "{\"Authorization\": \"Bearer $ACCESS_TOKEN\"}" --uri "$ARC_API_URL/subscriptions/$SUBSCRIPTION/extensionTypeRegistrations/microsoft.openservicemesh/packageConfigurations/microsoft.openservicemesh20220214?api-version=2021-05-01" -o json
+
+az rest --method get --headers "{\"Authorization\": \"Bearer $ACCESS_TOKEN\"}" --uri "$ARC_API_URL/subscriptions/$SUBSCRIPTION/extensionTypeRegistrations/microsoft.openservicemesh?api-version=2021-05-01" -o json
+
+REGISTRATION=$(az rest --method get --headers "{\"Authorization\": \"Bearer $ACCESS_TOKEN\"}" --uri "$ARC_API_URL/subscriptions/$SUBSCRIPTION/extensionTypeRegistrations/microsoft.openservicemesh?api-version=2021-05-01" -o json)
+
+echo "CI subscription: $SUBSCRIPTION"
+
+for field in adminSubscriptions internalTestSubscriptions; do
+  if echo "$REGISTRATION" | jq -e --arg sub "$SUBSCRIPTION" --arg field "$field" '(.[$field] // []) | index($sub) != null' >/dev/null; then
+    echo "$field: MATCH"
+  else
+    echo "$field: NO MATCH"
+  fi
+done
 
 # confirm
 helm ls --all --all-namespaces
