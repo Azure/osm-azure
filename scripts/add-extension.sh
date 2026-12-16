@@ -14,6 +14,8 @@ az rest --method get --headers "{\"Authorization\": \"Bearer $ACCESS_TOKEN\"}" -
 
 az rest --method get --headers "{\"Authorization\": \"Bearer $ACCESS_TOKEN\"}" --uri "$ARC_API_URL/subscriptions/$SUBSCRIPTION/extensionTypeRegistrations/microsoft.openservicemesh/packageConfigurations/microsoft.openservicemesh20220214?api-version=2021-05-01" -o json
 
+az rest --method get --headers "{\"Authorization\": \"Bearer $ACCESS_TOKEN\"}" --uri "$ARC_API_URL/subscriptions/$SUBSCRIPTION/extensionTypeRegistrations/microsoft.openservicemesh?api-version=2021-05-01" -o json
+
 # confirm
 helm ls --all --all-namespaces
 
