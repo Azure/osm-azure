@@ -16,6 +16,18 @@ az rest --method get --headers "{\"Authorization\": \"Bearer $ACCESS_TOKEN\"}" -
 
 az rest --method get --headers "{\"Authorization\": \"Bearer $ACCESS_TOKEN\"}" --uri "$ARC_API_URL/subscriptions/$SUBSCRIPTION/extensionTypeRegistrations/microsoft.openservicemesh?api-version=2021-05-01" -o json
 
+REGISTRATION=$(az rest --method get --headers "{\"Authorization\": \"Bearer $ACCESS_TOKEN\"}" --uri "$ARC_API_URL/subscriptions/$SUBSCRIPTION/extensionTypeRegistrations/microsoft.openservicemesh?api-version=2021-05-01" -o json)
+
+echo "CI subscription: $SUBSCRIPTION"
+
+for field in adminSubscriptions internalTestSubscriptions; do
+  if echo "$REGISTRATION" | jq -e --arg sub "$SUBSCRIPTION" --arg field "$field" '(.[$field] // []) | index($sub) != null' >/dev/null; then
+    echo "$field: MATCH"
+  else
+    echo "$field: NO MATCH"
+  fi
+done
+
 # confirm
 helm ls --all --all-namespaces
 
